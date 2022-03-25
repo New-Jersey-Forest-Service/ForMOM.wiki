@@ -1,0 +1,1 @@
+The objective for the types of outputs from the Pyomo optimization model should assist foresters and other natural resource professionals in decision-making and planning efforts, as well as communicating tradeoffs and chosen scenarios simply to various stakeholders.
