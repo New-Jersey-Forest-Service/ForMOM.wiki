@@ -79,7 +79,7 @@ To figure out these county splits, you can just run the program on the raw datab
 It's recommended to create a copy of the original
 download because running the program will mess up the database you give it. Doing this for New Jersey will generate the following
 message at the end.
-```bash
+```
 Checking for large stands
  > [[ Warning ]]
  > 	Stand IDs 167 have 3000+ entries in FVS_TREEINIT_PLOT.
