@@ -80,9 +80,49 @@ It's recommended to create a copy of the original
 download because running the program will mess up the database you give it. Doing this for New Jersey will generate the following
 message at the end.
 ```bash
-
+Checking for large stands
+ > [[ Warning ]]
+ > 	Stand IDs 167 have 3000+ entries in FVS_TREEINIT_PLOT.
+ > 	Consider splitting up by county codes
+ >
+ > [[ Info ]]
+ > County distribution for 167
+ >    1 | 800
+ >    5 | 1998
+ >    7 | 86
+ >   11 | 355
+ >   15 | 125
+ >   23 | 44
+ >   25 | 153
+ >   29 | 1604
+ >  tot | 5165
+ >
 ```
-
+The program will automatically tell you if any forest types are too big, and give you the breakdown by counties. From then you need
+to figure out how to split them so that each split has less than 3000 entries. For example, this is a split dict that worked for Wyoming
+```python3
+# WARNING: This split was made with no regard
+#  to count locations and by a non-forester.
+#  It was helpful for testing the software, but
+#  should (probably) not be used for actual FVS runs
+COUNTY_SPLIT_DICT = {
+	'266': {
+		'266A': [1, 3, 7, 13, 19, 23],
+		'266B': [29, 33, 35],
+		'266C': [39]
+	},
+	'268': {
+		'268A': [3, 7, 13, 19, 23, 25, 29],
+		'268B': [33, 35, 39]
+	},
+	'281': {
+		'281A': [1, 3, 7, 13, 23],
+		'281C': [29],
+		'281B': [33, 35, 19],
+		'281D': [39]
+	}
+}
+```
 
 # KCPs
 
