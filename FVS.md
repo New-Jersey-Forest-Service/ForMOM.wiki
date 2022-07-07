@@ -1,13 +1,93 @@
 The objective of this section was to massage FIADB data into FVS by FIA forest types and project the information into the future for specified cycle years (2021, 2025, 2030, 2050), to develop a simple regeneration model similar to a full-establishment model for the East to include for projection during those timelines, create different management scenarios (including a statewide ‘status quo’), as well as collect the carbon table outputs from the projected cycles to incorporate as decision variable coefficients within the optimization model.
 
-> ## Inputs
+# Inputs
+
+For optimization purposes, we simplify state data. At a high level we do two things.
+
+ - Plots with similar forest types get grouped together and a representative species is chosen. 
+   Later, we simulate these smaller plots and use the results to generalize for all acres of that forest type.
+ - Plots which are too large get split up
+
+This process of rebuilding the FIADB databases is done using the DBFixer program, located in [src/fvs/input](https://github.com/New-Jersey-Forest-Service/ForMOM/tree/main/src/fvs/input). As input it takes in an sql FIADB downloaded [straight from datamart](https://apps.fs.usda.gov/fia/datamart/datamart_sqlite.html) and will modify the file.
+
+## Running DBRebuild
+
+**Command Line**
+
+To run the rebuilding program you need python 3.6 or a more recent version (development was done in 3.8).
+Then download the two files DBRebuild_Main.py and DBRebuild_StandID.py, making sure they're in the same directory.
+You can now run DBRebuild_Main.py with the following command
+
+```bash
+python3 DBRebuild_Main.py
+```
+
+**Anaconda**
+
+On laptops provided by the NJDEP, it's more difficult to install raw python so we work around it by downloading the Anaconda runtime.
+First, download the [Anaconda installer](https://www.anaconda.com/products/distribution). During installation there will be a screen
+that asks if you want to install for the system (all users) or for just one user. Select one user and you shouldn't need admin priviledges.
+
+After that, open up the anaconda prompt. When searching on windows it will show up as Anaconda3. You can verify that the prompt is
+correct because typing python --version should give you python version 3.X. If it's some version of python2 you need to open the correct
+prompt or download it.
+
+Then, you can change directory and run with the following. You will need to replace 'C:\path to folder with files\' with the path
+specific to your system.
+```bash
+cd C:\path to folder with files\
+python3 DBRebuild_Main.py
+```
+
+## Configuring DBRebuild
+
+To run the program for your state, you will need to configure it. If you open up DBRebuild_Main.py, near the top of the program
+there are 4 variables define
+```python
+# State Specific Configuration
+DB_FILEPATH = './FIADB_NJ.db'
+DB_NAME = 'FIADB_NJ.db'
+INV_YEARS = [ ... ]
+COUNTY_SPLIT_DICT = {
+   ....
+}
+```
+These variables are the config, and tell the program where to look for the database and how to process it. Here's what to put into them
+ - **DB_FILEPATH** - The path to the database. If you put the database in the same folder you run the script from, you can call it './INSERT_NAME.db', where the './' at the beginning tells python to look for it where you're running from.
+ - **DB_NAME** - If you downloaded straight from FIADB, this should just the name of the file
+ - **INV_YEARS** - Comma separated list of years you would like to process
+ - **COUNTY_SPLIT_DICT** - This specifies how to split the forest types, useful if any get too large. If you do not want any splitting,
+   set this variable equal to {} with "COUNTY_SPLIT_DICT = {}".
+
+For example, this is the configuration we used for New Jersey (a/o Jul 2022)
+```python3
+DB_FILEPATH = './FIADB_NJ.db'
+DB_NAME = 'FIADB_NJ.db'
+INV_YEARS = [2015, 2016, 2017, 2018, 2019, 2020]
+COUNTY_SPLIT_DICT = {
+	'167': {
+		'167N': [23, 25, 29, 1],
+		'167S': [5, 7, 15, 11, 9]
+	}
+}
+```
+This means we processed the years 2015 - 2020, and we split forest type 167 (primarily pitch pine) into two sub-types, 167N and 167S.
+Whenever the program found a pitch pine, it would check the county. If it was in counties 23, 25, 29, or 1, it would relabel it to
+167N. Here, 167N = 167 North, and so the county codes are for northern counties.
+
+To figure out these county splits, you can just run the program on the raw database without any splits. 
+It's recommended to create a copy of the original
+download because running the program will mess up the database you give it. Doing this for New Jersey will generate the following
+message at the end.
+```bash
+
+```
+
+
+# KCPs
 
 Under Construction...
 
-> ## KCPs
-
-Under Construction...
-
-> ## Outputs
+# Outputs
 
 Under Construction...
