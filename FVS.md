@@ -23,10 +23,10 @@ python3 DBRebuild_Main.py
 
 **Anaconda**
 
-If you cannot install python on your system, Anaconda can provide a python runtime while not requiring admin privileges
-for installation. It is also likely preferred if you are doing scientific computing (Spyder).
+If you cannot install native python on your system, Anaconda can provide a python runtime instead.
 First, download the [Anaconda installer](https://www.anaconda.com/products/distribution). During installation there will be a screen
-that asks if you want to install for the system (all users) or for just one user. Select one user and you shouldn't need admin privileges.
+that asks if you want to install for the system (all users) or for just one user. 
+Try selecting just one user if you have issues installing for the system.
 
 After that, open up the anaconda prompt. When searching on windows it will show up as Anaconda3. You can verify that the prompt is
 correct because typing python --version should give you python version 3.X. If it's some version of python2 you need to open the correct
