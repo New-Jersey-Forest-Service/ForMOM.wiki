@@ -4,7 +4,7 @@ In order to run our model, we had to accomplish several objectives using the USD
 
 For optimization purposes, we simplify state FIA data. At a high level we do two things.
 
- - Make each forest type into its own stand. This allowss use the results to generalize for all acres of that forest type.
+ - Make each forest type into its own stand. This allows our results to generalize for all acres of that forest type.
  - Stands that are too large (more than 3,000 trees) get split up into smaller stands.
 
 This process of rebuilding the FIADB databases is done using the DBFixer program, located in [src/fvs/input](https://github.com/New-Jersey-Forest-Service/ForMOM/tree/main/src/fvs/input). As input it takes in an sql FIADB downloaded [straight from datamart](https://apps.fs.usda.gov/fia/datamart/datamart_sqlite.html) and will modify the file.
@@ -23,9 +23,10 @@ python3 DBRebuild_Main.py
 
 **Anaconda**
 
-On laptops provided by the NJDEP, it's more difficult to install raw python so we work around it by downloading the Anaconda runtime.
+If you cannot install python to run natively on your system, Anaconda might still be installable or even be preferred for scientific
+computing.
 First, download the [Anaconda installer](https://www.anaconda.com/products/distribution). During installation there will be a screen
-that asks if you want to install for the system (all users) or for just one user. Select one user and you shouldn't need admin priviledges.
+that asks if you want to install for the system (all users) or for just one user. Select one user and you shouldn't need admin privileges.
 
 After that, open up the anaconda prompt. When searching on windows it will show up as Anaconda3. You can verify that the prompt is
 correct because typing python --version should give you python version 3.X. If it's some version of python2 you need to open the correct
