@@ -1,12 +1,11 @@
-The objective of this section was to massage FIADB data into FVS by FIA forest types and project the information into the future for specified cycle years (2021, 2025, 2030, 2050), to develop a simple regeneration model similar to a full-establishment model for the East to include for projection during those timelines, create different management scenarios (including a statewide ‘status quo’), as well as collect the carbon table outputs from the projected cycles to incorporate as decision variable coefficients within the optimization model.
+In order to run our model, we had to accomplish several objectives using the USDA Forest Service Forest Vegetation Simulator (FVS). Our first step was to massage USDA Forest Service Forest Inventory and Analysis (FIA) data for New Jersey into a usable format for FVS. This involved pulling NJ FIA data from the most recent inventory cycle (2015-2019) and reformatting it based on forest type. We also chose specific years for future data projection (2021, 2025, 2030 & 2050), created a variety of management scenarios that we would like to see optimized, and developed a regeneration model for the state to capture future forest conditions more accurately. Finally, we collected the carbon table outputs from the projected cycles to incorporate as decision variable coefficients within the optimization model.
 
 # Inputs
 
-For optimization purposes, we simplify state data. At a high level we do two things.
+For optimization purposes, we simplify state FIA data. At a high level we do two things.
 
- - Plots with similar forest types get grouped together and a representative species is chosen. 
-   Later, we simulate these smaller plots and use the results to generalize for all acres of that forest type.
- - Plots which are too large get split up
+ - Make each forest type into its own stand. This allowss use the results to generalize for all acres of that forest type.
+ - Stands that are too large (more than 3,000 trees) get split up into smaller stands.
 
 This process of rebuilding the FIADB databases is done using the DBFixer program, located in [src/fvs/input](https://github.com/New-Jersey-Forest-Service/ForMOM/tree/main/src/fvs/input). As input it takes in an sql FIADB downloaded [straight from datamart](https://apps.fs.usda.gov/fia/datamart/datamart_sqlite.html) and will modify the file.
 
@@ -71,9 +70,9 @@ COUNTY_SPLIT_DICT = {
 	}
 }
 ```
-This means we processed the years 2015 - 2020, and we split forest type 167 (primarily pitch pine) into two sub-types, 167N and 167S.
-Whenever the program found a pitch pine, it would check the county. If it was in counties 23, 25, 29, or 1, it would relabel it to
-167N. Here, 167N = 167 North, and so the county codes are for northern counties.
+This means we processed the years 2015 - 2020, and we split forest type 167 (pitch pine) into two sub-types, 167N and 167S.
+Whenever the program found a plot in the pitch pine forest type, it would check the county. If it was in counties 23, 25, 29, 
+or 1, it would relabel it to 167N. Here, 167N = 167 North, and so the county codes are for northern counties.
 
 To figure out these county splits, you can just run the program on the raw database without any splits. 
 It's recommended to create a copy of the original
@@ -98,7 +97,7 @@ Checking for large stands
  >  tot | 5165
  >
 ```
-The program will automatically tell you if any forest types are too big, and give you the breakdown by counties. From then you need
+The program will automatically tell you if any forest types are too big, and give you the breakdown by counties. From there you need
 to figure out how to split them so that each split has less than 3000 entries. For example, this is a split dict that worked for Wyoming
 ```python3
 # WARNING: This split was made with no regard
