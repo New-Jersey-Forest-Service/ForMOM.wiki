@@ -39,51 +39,28 @@ cd C:\path to folder with files\
 python3 DBRebuild_Main.py
 ```
 
-## Configuring DBRebuild
+## Example - New Jersey
 
-To run the program for your state, you will need to configure it. If you open up DBRebuild_Main.py, near the top of the program
-there are 4 variables define
+In this example we'll build the config for processing the NJ database.
+
+First, download the raw file. We fill in the DB_FILEPATH, DB_NAME, and INV_YEARS.
+The split dict is a little complicated to explain succicently, so we'll build it up
+through this example.
+
 ```python
-# State Specific Configuration
-DB_FILEPATH = './FIADB_NJ.db'
-DB_NAME = 'FIADB_NJ.db'
-INV_YEARS = [ ... ]
-COUNTY_SPLIT_DICT = {
-   ....
-}
-```
-These variables are the config, and tell the program where to look for the database and how to process it. Here's what to put into them
- - **DB_FILEPATH** - The path to the database. If you put the database in the same folder you run the script from, you can call it './INSERT_NAME.db', where the './' at the beginning tells python to look for it where you're running from.
- - **DB_NAME** - If you downloaded straight from FIADB, this should just the name of the file
- - **INV_YEARS** - Comma separated list of years you would like to process
- - **COUNTY_SPLIT_DICT** - This specifies how to split the forest types, useful if any get too large. If you do not want any splitting,
-   set this variable equal to {} with "COUNTY_SPLIT_DICT = {}".
-
-For example, this is the configuration we used for New Jersey (a/o Jul 2022)
-```python3
-DB_FILEPATH = './FIADB_NJ.db'
+# DBRebuild_Config.py
+DB_FILEPATH = './FIADB_NJ.db' # <- Change this on your machine
 DB_NAME = 'FIADB_NJ.db'
 INV_YEARS = [2015, 2016, 2017, 2018, 2019, 2020]
-COUNTY_SPLIT_DICT = {
-	'167': {
-		'167N': [23, 25, 29, 1],
-		'167S': [5, 7, 15, 11, 9]
-	}
-}
+COUNTY_SPLIT_DICT = { }
 ```
-This means we processed the years 2015 - 2020, and we split forest type 167 (pitch pine) into two sub-types, 167N and 167S.
-Whenever the program found a plot in the pitch pine forest type, it would check the county. If it was in counties 23, 25, 29, 
-or 1, it would relabel it to 167N. Here, 167N = 167 North, and so the county codes are for northern counties.
-
-To figure out these county splits, you can just run the program on the raw database without any splits. 
-It's recommended to create a copy of the original
-download because running the program will mess up the database you give it. Doing this for New Jersey will generate the following
-message at the end.
+Right now, the split dict is empty and there's no splitting.
+We get this output:
 ```
 Checking for large stands
  > [[ Warning ]]
- > 	Stand IDs 167 have 3000+ entries in FVS_TREEINIT_PLOT.
- > 	Consider splitting up by county codes
+ >      Stand IDs 167 have 3000+ entries in FVS_TREEINIT_PLOT.
+ >      Consider splitting up by county codes
  >
  > [[ Info ]]
  > County distribution for 167
@@ -98,22 +75,46 @@ Checking for large stands
  >  tot | 5165
  >
 ```
-The program will automatically tell you if any forest types are too big, and give you the breakdown by counties. From there you need
-to figure out how to split them so that each split has less than 3000 entries. For example, this is a split dict that worked for Wyoming
-```python3
-# WARNING: This split was made with no regard
-#  to count locations and by a non-forester.
-#  It was helpful for testing the software, but
-#  should (probably) not be used for actual FVS runs
+The forest type 167 has more than 5165 entries, and so will not be processed by FVS.
+So, we split up 167 into two forest types, '167N' and '167S' for 167 north and 167 south.
+For 167N, we want to use counties 23, 25, 29, 1 and for 167S we want to use counties
+5, 7, 15, 11, 9. So, '167' is the base forest-type that gets split
+```python
 COUNTY_SPLIT_DICT = {
+    '167': {}
+}
+```
+and we'll split it into two sub forest-types
+```python
+COUNTY_SPLIT_DICT = {
+    '167': {
+        '167N': [],
+        '167S': []
+    }
+}
+```
+and into each list, we put the counties we want
+```python
+COUNTY_SPLIT_DICT = {
+    '167': {
+        '167N': [23, 25, 29, 1],
+        '167S': [5, 7, 15, 11, 9]
+    }
+}
+```
+Running this, it works. Note, we can name the forest types whatever we wanted, 
+we can split more than 2 ways, and order doesn't matter.
+For wyoming, this is an example COUNTY_SPLIT_DICT
+```python
+COUNTY_SPLIT_DICT = {
+	'268': {
+		'268A': [3, 7, 13, 19, 23, 25, 29],
+		'268B': [33, 35, 39]
+	},
 	'266': {
 		'266A': [1, 3, 7, 13, 19, 23],
 		'266B': [29, 33, 35],
 		'266C': [39]
-	},
-	'268': {
-		'268A': [3, 7, 13, 19, 23, 25, 29],
-		'268B': [33, 35, 39]
 	},
 	'281': {
 		'281A': [1, 3, 7, 13, 23],
@@ -123,6 +124,8 @@ COUNTY_SPLIT_DICT = {
 	}
 }
 ```
+
+
 
 # KCPs
 
